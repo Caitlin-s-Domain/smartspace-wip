@@ -390,7 +390,25 @@ public class BcSmartspaceView extends FrameLayout implements BcSmartspaceDataPlu
         View pager = findViewById(R.id.smartspace_card_pager);
         if (pager instanceof ViewPager) {
             mViewPager = (ViewPager) pager;
-            mAdapter = new CardPagerAdapter(this, mConfigProvider);
+            CardPagerAdapter adapter = new CardPagerAdapter();
+            adapter.root = this;
+            adapter.viewHolders = new SparseArray<>();
+            adapter.enableCardRecycling = new LazyServerFlagLoader("enable_card_recycling");
+            adapter.enableReducedCardRecycling = new LazyServerFlagLoader("enable_reduced_card_recycling");
+            adapter.recycledCards = new SparseArray<>();
+            adapter.recycledLegacyCards = new SparseArray<>();
+            adapter.recycledRemoteViewsCards = new SparseArray<>();
+            adapter.smartspaceTargets = new ArrayList<>();
+            adapter._aodTargets = new ArrayList<>();
+            adapter._lockscreenTargets = new ArrayList<>();
+            adapter.mediaTargets = new ArrayList<>();
+            adapter.dozeColor = -1;
+            int color = GraphicsUtils.getAttrColor(getContext(), android.R.attr.textColorPrimary);
+            adapter.primaryTextColor = color;
+            adapter.currentTextColor = color;
+            adapter.configProvider = mConfigProvider;
+            adapter.transitioningTo = CardPagerAdapter.TransitionType.NOT_IN_TRANSITION;
+            mAdapter = adapter;
         } else {
             if (!(pager instanceof ViewPager2)) {
                 throw new IllegalStateException("smartspace_card_pager is an invalid view type");

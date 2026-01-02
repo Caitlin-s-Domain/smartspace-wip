@@ -39,6 +39,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
@@ -104,15 +105,24 @@ public final class CardRecyclerViewAdapter extends RecyclerView.Adapter<CardRecy
         }
     }
 
+    public static final Executor sDiffExecutor = Executors.newFixedThreadPool(2);
+
     /* JADX DEBUG: Don't trust debug lines info. Lines numbers was adjusted: min line is 1 */
     public CardRecyclerViewAdapter(BcSmartspaceView root, BcSmartspaceConfigPlugin configProvider) {
         DiffUtilItemCallback diffUtilItemCallback = new DiffUtilItemCallback();
-        AsyncDifferConfig<SmartspaceTarget> asyncDifferConfig = 
+        AsyncDifferConfig<SmartspaceTarget> asyncDifferConfig =
                 new AsyncDifferConfig.Builder<SmartspaceTarget>(diffUtilItemCallback)
-                .build();
-        mDiffer = new AsyncListDiffer<>(new AdapterListUpdateCallback(this), asyncDifferConfig);
+                        .setBackgroundThreadExecutor(sDiffExecutor)
+                        .build();
+
+        AdapterListUpdateCallback updateCallback = new AdapterListUpdateCallback(this);
+        mDiffer = new AsyncListDiffer<>(updateCallback, asyncDifferConfig);
+
+        // This part mimics: ((CopyOnWriteArrayList) mDiffer.mListeners).add(...) which is unsafe and private access in normal SDK but Smali does it.
+        // We can use addListListener which is the public API equivalent.
         mDiffer.addListListener((previousList, currentList) -> {
         });
+
         this.root = root;
         viewHolders = new SparseArray<>();
         smartspaceTargets = new ArrayList<>();
@@ -123,7 +133,7 @@ public final class CardRecyclerViewAdapter extends RecyclerView.Adapter<CardRecy
         int attrColor = GraphicsUtils.getAttrColor(root.getContext(), android.R.attr.textColorPrimary);
         primaryTextColor = attrColor;
         currentTextColor = attrColor;
-        configProvider = configProvider;
+        this.configProvider = configProvider;
         transitioningTo = TransitionType.NOT_IN_TRANSITION;
     }
 

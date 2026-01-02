@@ -38,42 +38,34 @@ import java.util.stream.IntStream;
 
 public final class CardPagerAdapter extends PagerAdapter implements CardAdapter {
     public static final Companion Companion = new Companion();
-    private final List<SmartspaceTarget> _aodTargets = new ArrayList<>();
-    private final List<SmartspaceTarget> _lockscreenTargets = new ArrayList<>();
-    private Handler bgHandler;
-    private BcSmartspaceConfigPlugin configProvider;
-    private int currentTextColor;
-    private BcSmartspaceDataPlugin dataProvider;
-    private float dozeAmount;
-    private int dozeColor = -1;
-    private final LazyServerFlagLoader enableCardRecycling =
-            new LazyServerFlagLoader("enable_card_recycling");
-    private final LazyServerFlagLoader enableReducedCardRecycling =
-            new LazyServerFlagLoader("enable_reduced_card_recycling");
-    private boolean hasAodLockscreenTransition;
-    private boolean hasDifferentTargets;
-    private boolean keyguardBypassEnabled;
-    private final List<SmartspaceTarget> mediaTargets = new ArrayList<>();
-    private Integer nonRemoteViewsHorizontalPadding;
-    private float previousDozeAmount;
-    private int primaryTextColor;
-    private final SparseArray<BaseTemplateCard> recycledCards = new SparseArray<>();
-    private final SparseArray<BcSmartspaceCard> recycledLegacyCards = new SparseArray<>();
-    private final SparseArray<BcSmartspaceRemoteViewsCard> recycledRemoteViewsCards =
-            new SparseArray<>();
-    private BcSmartspaceView root;
-    private List<SmartspaceTarget> smartspaceTargets = new ArrayList<>();
-    private BcSmartspaceDataPlugin.TimeChangedDelegate timeChangedDelegate;
-    private TransitionType transitioningTo = TransitionType.NOT_IN_TRANSITION;
-    private String uiSurface;
-    private final SparseArray<ViewHolder> viewHolders = new SparseArray<>();
+    public List<SmartspaceTarget> _aodTargets;
+    public List<SmartspaceTarget> _lockscreenTargets;
+    public Handler bgHandler;
+    public BcSmartspaceConfigPlugin configProvider;
+    public int currentTextColor;
+    public BcSmartspaceDataPlugin dataProvider;
+    public float dozeAmount;
+    public int dozeColor;
+    public LazyServerFlagLoader enableCardRecycling;
+    public LazyServerFlagLoader enableReducedCardRecycling;
+    public boolean hasAodLockscreenTransition;
+    public boolean hasDifferentTargets;
+    public boolean keyguardBypassEnabled;
+    public List<SmartspaceTarget> mediaTargets;
+    public Integer nonRemoteViewsHorizontalPadding;
+    public float previousDozeAmount;
+    public int primaryTextColor;
+    public SparseArray<BaseTemplateCard> recycledCards;
+    public SparseArray<BcSmartspaceCard> recycledLegacyCards;
+    public SparseArray<BcSmartspaceRemoteViewsCard> recycledRemoteViewsCards;
+    public BcSmartspaceView root;
+    public List<SmartspaceTarget> smartspaceTargets;
+    public BcSmartspaceDataPlugin.TimeChangedDelegate timeChangedDelegate;
+    public TransitionType transitioningTo;
+    public String uiSurface;
+    public SparseArray<ViewHolder> viewHolders;
 
-    public CardPagerAdapter(BcSmartspaceView root, BcSmartspaceConfigPlugin configProvider) {
-        this.root = root;
-        this.configProvider = configProvider;
-        int color = GraphicsUtils.getAttrColor(root.getContext(), android.R.attr.textColorPrimary);
-        primaryTextColor = color;
-        currentTextColor = color;
+    public CardPagerAdapter() {
     }
 
     public static class Companion {
