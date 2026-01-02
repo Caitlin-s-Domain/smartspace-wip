@@ -1,0 +1,41 @@
+--- packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java.orig	2026-01-02 22:14:58.270386787 +0000
++++ packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java	2026-01-02 22:15:18.855906705 +0000
+@@ -190,6 +190,10 @@
+ import com.android.systemui.wmshell.BubblesManager;
+ import com.android.wm.shell.bubbles.Bubbles;
+
++import com.google.android.systemui.smartspace.BcSmartspaceDataProvider;
++import com.google.android.systemui.smartspace.DefaultBcSmartspaceConfigProvider;
++import com.google.android.systemui.smartspace.KeyguardSmartspaceStartable;
++
+ import dagger.Binds;
+ import dagger.BindsOptionalOf;
+ import dagger.Module;
+@@ -388,11 +392,11 @@
+     @BindsOptionalOf
+     abstract HeadsUpManager optionalHeadsUpManager();
+
+-    @BindsOptionalOf
+-    abstract BcSmartspaceDataPlugin optionalBcSmartspaceDataPlugin();
++    @Binds
++    abstract BcSmartspaceDataPlugin bindBcSmartspaceDataPlugin(BcSmartspaceDataProvider plugin);
+
+-    @BindsOptionalOf
+-    abstract BcSmartspaceConfigPlugin optionalBcSmartspaceConfigPlugin();
++    @Binds
++    abstract BcSmartspaceConfigPlugin bindBcSmartspaceConfigPlugin(DefaultBcSmartspaceConfigProvider plugin);
+
+     @BindsOptionalOf
+     @Named(SmartspaceModule.DATE_SMARTSPACE_DATA_PLUGIN)
+@@ -494,6 +498,11 @@
+     @ClassKey(SystemUISecondaryUserService.class)
+     abstract Service bindsSystemUISecondaryUserService(SystemUISecondaryUserService service);
+
++    @Binds
++    @IntoMap
++    @ClassKey(KeyguardSmartspaceStartable.class)
++    abstract CoreStartable bindKeyguardSmartspaceStartable(KeyguardSmartspaceStartable startable);
++
+     @Provides
+     @SysUISingleton
+     static SceneDataSourceDelegator providesSceneDataSourceDelegator(
